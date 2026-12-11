@@ -2,7 +2,7 @@
 
 namespace Act\OrderSurcharges\Cart;
 
-use Act\OrderSurcharges\Cart\LineItem\CodFeeLineItem;
+use Act\OrderSurcharges\Cart\LineItem\CodFeeLineItemFactory;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\CheckoutPermissions;
 use Shopware\Core\Checkout\Cart\CartBehavior;
@@ -43,7 +43,7 @@ class CodFeeProcessor implements CartProcessorInterface
         // sets this flag, so storefront behaviour is unaffected.
         // CheckoutPermissions exists from Shopware 6.7.2.0 on; older releases have no such flag.
         if (class_exists(CheckoutPermissions::class) && $behavior->hasPermission(CheckoutPermissions::SKIP_CART_PERSISTENCE)) {
-            $persisted = $original->getLineItems()->get(CodFeeLineItem::TYPE);
+            $persisted = $original->getLineItems()->get(CodFeeLineItemFactory::TYPE);
             if ($persisted !== null) {
                 $toCalculate->getLineItems()->add($persisted);
             }
@@ -119,7 +119,7 @@ class CodFeeProcessor implements CartProcessorInterface
 
     private function removeCodFee(Cart $cart): void
     {
-        $cart->getLineItems()->remove(CodFeeLineItem::TYPE);
+        $cart->getLineItems()->remove(CodFeeLineItemFactory::TYPE);
     }
 
     private function addCodFee(Cart $cart, SalesChannelContext $context): void
@@ -136,17 +136,14 @@ class CodFeeProcessor implements CartProcessorInterface
         }
 
         // Check if COD fee already exists
-        $lineItem = $cart->getLineItems()->get(CodFeeLineItem::TYPE);
+        $lineItem = $cart->getLineItems()->get(CodFeeLineItemFactory::TYPE);
 
         if ($lineItem === null) {
-            $lineItem = new CodFeeLineItem(
-                CodFeeLineItem::TYPE,
-                1
-            );
+            $lineItem = CodFeeLineItemFactory::create(CodFeeLineItemFactory::TYPE);
             $cart->getLineItems()->add($lineItem);
         }
 
-        $lineItem->setLabel($this->translator->trans(CodFeeLineItem::SNIPPET_KEY));
+        $lineItem->setLabel($this->translator->trans(CodFeeLineItemFactory::SNIPPET_KEY));
 
         // Create price definition
         $definition = new QuantityPriceDefinition(

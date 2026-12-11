@@ -3,8 +3,8 @@
 namespace Act\OrderSurcharges\Tests\Unit\Cart;
 
 use Act\OrderSurcharges\Cart\CodFeeProcessor;
-use Act\OrderSurcharges\Cart\LineItem\CodFeeLineItem;
-use Act\OrderSurcharges\Cart\LineItem\LogisticSurchargeLineItem;
+use Act\OrderSurcharges\Cart\LineItem\CodFeeLineItemFactory;
+use Act\OrderSurcharges\Cart\LineItem\LogisticSurchargeLineItemFactory;
 use Act\OrderSurcharges\Cart\LogisticSurchargeProcessor;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +46,7 @@ final class SurchargeTaxTest extends TestCase
         $processor = new CodFeeProcessor($this->config(), $this->calculator(), $this->createStub(TranslatorInterface::class));
         $processor->process(new CartDataCollection(), $cart, $cart, $this->context(), new CartBehavior());
 
-        $this->assertSurcharge($cart, CodFeeLineItem::TYPE, $expectedTaxes);
+        $this->assertSurcharge($cart, CodFeeLineItemFactory::TYPE, $expectedTaxes);
     }
 
     /**
@@ -61,7 +61,7 @@ final class SurchargeTaxTest extends TestCase
         $processor = new LogisticSurchargeProcessor($this->config(), $this->calculator(), $this->createStub(TranslatorInterface::class));
         $processor->process(new CartDataCollection(), $cart, $cart, $this->context(), new CartBehavior());
 
-        $this->assertSurcharge($cart, LogisticSurchargeLineItem::TYPE, $expectedTaxes);
+        $this->assertSurcharge($cart, LogisticSurchargeLineItemFactory::TYPE, $expectedTaxes);
     }
 
     /**
@@ -90,7 +90,7 @@ final class SurchargeTaxTest extends TestCase
         $processor = new CodFeeProcessor($this->config(), $this->calculator(), $this->createStub(TranslatorInterface::class));
         $processor->process(new CartDataCollection(), $cart, $cart, $this->context(), new CartBehavior());
 
-        $this->assertSurcharge($cart, CodFeeLineItem::TYPE, ['7' => 0.65]);
+        $this->assertSurcharge($cart, CodFeeLineItemFactory::TYPE, ['7' => 0.65]);
     }
 
     /**
@@ -98,7 +98,12 @@ final class SurchargeTaxTest extends TestCase
      */
     private function assertSurcharge(Cart $cart, string $type, array $expectedTaxes): void
     {
-        $price = $cart->getLineItems()->get($type)?->getPrice();
+        $lineItem = $cart->getLineItems()->get($type);
+        self::assertNotNull($lineItem);
+        // Shopware treats LineItem as final: the surcharge must be a plain LineItem, never a subclass.
+        self::assertSame(LineItem::class, $lineItem::class);
+
+        $price = $lineItem->getPrice();
         self::assertNotNull($price);
         self::assertSame(10.0, $price->getTotalPrice());
 

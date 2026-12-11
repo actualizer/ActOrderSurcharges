@@ -5,7 +5,11 @@ namespace Act\OrderSurcharges\Cart\LineItem;
 use Shopware\Core\Checkout\Cart\LineItem\LineItem;
 use Shopware\Core\Framework\Struct\ArrayStruct;
 
-// @phpstan-ignore class.extendsFinalByPhpDoc (LineItem is @final-by-phpdoc; this subclass predates that marker and is instantiated by the cart processor — kept to preserve behaviour, candidate for a factory refactor)
+/**
+ * @deprecated Not used by the plugin any more, use LogisticSurchargeLineItemFactory. Carts persisted by earlier plugin versions
+ * contain serialized instances of this class and must still unserialize. Remove with the Shopware 6.8 release.
+ */
+// @phpstan-ignore class.extendsFinalByPhpDoc (kept only so previously persisted carts still unserialize)
 class LogisticSurchargeLineItem extends LineItem
 {
     public const TYPE = 'logistic-surcharge';

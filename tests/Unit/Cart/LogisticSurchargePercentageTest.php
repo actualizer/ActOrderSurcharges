@@ -2,7 +2,7 @@
 
 namespace Act\OrderSurcharges\Tests\Unit\Cart;
 
-use Act\OrderSurcharges\Cart\LineItem\LogisticSurchargeLineItem;
+use Act\OrderSurcharges\Cart\LineItem\LogisticSurchargeLineItemFactory;
 use Act\OrderSurcharges\Cart\LogisticSurchargeProcessor;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Cart\Cart;
@@ -69,7 +69,7 @@ final class LogisticSurchargePercentageTest extends TestCase
     {
         $cart = $this->process($this->cart([200.0]), $this->percentage(0.0, min: 3.0), 'de-DE');
 
-        self::assertNull($cart->getLineItems()->get(LogisticSurchargeLineItem::TYPE));
+        self::assertNull($cart->getLineItems()->get(LogisticSurchargeLineItemFactory::TYPE));
     }
 
     public function testLabelShowsThePercentageInTheCustomersLocale(): void
@@ -128,12 +128,12 @@ final class LogisticSurchargePercentageTest extends TestCase
 
     private function surchargeTotal(Cart $cart): ?float
     {
-        return $cart->getLineItems()->get(LogisticSurchargeLineItem::TYPE)?->getPrice()?->getTotalPrice();
+        return $cart->getLineItems()->get(LogisticSurchargeLineItemFactory::TYPE)?->getPrice()?->getTotalPrice();
     }
 
     private function label(Cart $cart): ?string
     {
-        return $cart->getLineItems()->get(LogisticSurchargeLineItem::TYPE)?->getLabel();
+        return $cart->getLineItems()->get(LogisticSurchargeLineItemFactory::TYPE)?->getLabel();
     }
 
     /**
@@ -162,8 +162,8 @@ final class LogisticSurchargePercentageTest extends TestCase
     private function translator(): TranslatorInterface
     {
         $snippets = [
-            LogisticSurchargeLineItem::SNIPPET_KEY => 'Logistikpauschale',
-            LogisticSurchargeLineItem::SNIPPET_KEY_PERCENTAGE => 'Logistikpauschale (%percentage% %)',
+            LogisticSurchargeLineItemFactory::SNIPPET_KEY => 'Logistikpauschale',
+            LogisticSurchargeLineItemFactory::SNIPPET_KEY_PERCENTAGE => 'Logistikpauschale (%percentage% %)',
         ];
 
         $translator = $this->createStub(TranslatorInterface::class);

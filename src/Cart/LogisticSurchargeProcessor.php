@@ -2,7 +2,7 @@
 
 namespace Act\OrderSurcharges\Cart;
 
-use Act\OrderSurcharges\Cart\LineItem\LogisticSurchargeLineItem;
+use Act\OrderSurcharges\Cart\LineItem\LogisticSurchargeLineItemFactory;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\CheckoutPermissions;
 use Shopware\Core\Checkout\Cart\CartBehavior;
@@ -45,7 +45,7 @@ class LogisticSurchargeProcessor implements CartProcessorInterface
         // checkout never sets this flag, so storefront behaviour is unaffected.
         // CheckoutPermissions exists from Shopware 6.7.2.0 on; older releases have no such flag.
         if (class_exists(CheckoutPermissions::class) && $behavior->hasPermission(CheckoutPermissions::SKIP_CART_PERSISTENCE)) {
-            $persisted = $original->getLineItems()->get(LogisticSurchargeLineItem::TYPE);
+            $persisted = $original->getLineItems()->get(LogisticSurchargeLineItemFactory::TYPE);
             if ($persisted !== null) {
                 $toCalculate->getLineItems()->add($persisted);
             }
@@ -93,7 +93,7 @@ class LogisticSurchargeProcessor implements CartProcessorInterface
 
     private function removeLogisticSurcharge(Cart $cart): void
     {
-        $cart->getLineItems()->remove(LogisticSurchargeLineItem::TYPE);
+        $cart->getLineItems()->remove(LogisticSurchargeLineItemFactory::TYPE);
     }
 
     private function addLogisticSurcharge(Cart $cart, SalesChannelContext $context): void
@@ -111,23 +111,20 @@ class LogisticSurchargeProcessor implements CartProcessorInterface
         }
 
         // Check if logistic surcharge already exists
-        $lineItem = $cart->getLineItems()->get(LogisticSurchargeLineItem::TYPE);
+        $lineItem = $cart->getLineItems()->get(LogisticSurchargeLineItemFactory::TYPE);
 
         if ($lineItem === null) {
-            $lineItem = new LogisticSurchargeLineItem(
-                LogisticSurchargeLineItem::TYPE,
-                1
-            );
+            $lineItem = LogisticSurchargeLineItemFactory::create(LogisticSurchargeLineItemFactory::TYPE);
             $cart->getLineItems()->add($lineItem);
         }
 
         if ($percentage !== null && $this->isConfigFlagEnabled('ActOrderSurcharges.config.logisticSurchargeShowPercentage', $context)) {
             $lineItem->setLabel($this->translator->trans(
-                LogisticSurchargeLineItem::SNIPPET_KEY_PERCENTAGE,
+                LogisticSurchargeLineItemFactory::SNIPPET_KEY_PERCENTAGE,
                 ['%percentage%' => $this->formatPercentage($percentage, $context)]
             ));
         } else {
-            $lineItem->setLabel($this->translator->trans(LogisticSurchargeLineItem::SNIPPET_KEY));
+            $lineItem->setLabel($this->translator->trans(LogisticSurchargeLineItemFactory::SNIPPET_KEY));
         }
 
         // Create price definition
